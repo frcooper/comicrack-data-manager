@@ -13,6 +13,7 @@ from dmGlobals import *
 from iniReadWrite import *
 
 UI_UPDATE_MS = 250 # least time between progress-bar updates sent to the window
+UPDATED_KEY = 'DataManager.updated' # custom value: when the rules last changed the book
 
 class runProcess(Form):
     def __init__(self, books, collection):
@@ -210,6 +211,8 @@ class runProcess(Form):
                 if touched > 0:
                     bookTouchCount += 1
                     fieldTouchCount += touched
+                    # always: when the rules last changed this book (not just ran over it)
+                    book.SetCustomValue(UPDATED_KEY, DateTime.Now.ToString('yyyy-MM-dd HH:mm:ss'))
             if stampProcessed:
                 book.SetCustomValue('DataManager.processed', DateTime.Now.ToString('yyyy-MM-dd HH:mm:ss'))
 
