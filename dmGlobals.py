@@ -414,12 +414,10 @@ def CreateBookDict(book):
     for item in ALLOWEDVALS:
         if item != 'Custom':
             dictReturn[item] = getattr(book, item)
-        else:
-            customs = book.GetCustomValues()
-            for field in customs:
-                dictReturn[field.Key] = field.Value
-            pass
-        pass
+    # custom values always: 'Custom' is not in allowedVals, so they were never
+    # compared and a change to one did not count as a change to the book
+    for field in book.GetCustomValues():
+        dictReturn[field.Key] = field.Value
     return dictReturn
 
 def AppendReport(strInitialReport, strExtendReport):
@@ -445,6 +443,12 @@ def GetTouchCount(book, tmpDict):
 
 
         if  bookValue != tmpDict[field]:
+            touchedFields = touchedFields + 1
+
+    # a custom value the rules created is a change too: tmpDict only holds the
+    # custom values the book had before the run
+    for field in book.GetCustomValues():
+        if field.Key not in tmpDict and field.Value:
             touchedFields = touchedFields + 1
             
     return touchedFields
