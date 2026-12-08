@@ -181,8 +181,10 @@ class runProcess(Form):
         report = System.Text.StringBuilder() # appending to one str was quadratic on big runs
         lastUpdate = DateTime.MinValue
 
-        # read once, not once per book
-        stampProcessed = ReadKeyAsBool(dmGlobals.USERINI, 'WriteDataManagerProcessed')
+        # DataManager.processed is gone: the WriteDataManagerProcessed option in
+        # crdmgui.exe/user.ini is ignored. Stamping every book a run went over
+        # turned each book's library info dirty, which with "Allow writing of
+        # Library info into files" rewrote every archive in the run.
 
         if System.IO.File.Exists(dmGlobals.LOGFILE):
             System.IO.File.Delete(dmGlobals.LOGFILE)
@@ -213,8 +215,6 @@ class runProcess(Form):
                     fieldTouchCount += touched
                     # always: when the rules last changed this book (not just ran over it)
                     book.SetCustomValue(UPDATED_KEY, DateTime.Now.ToString('yyyy-MM-dd HH:mm:ss'))
-            if stampProcessed:
-                book.SetCustomValue('DataManager.processed', DateTime.Now.ToString('yyyy-MM-dd HH:mm:ss'))
 
             count += 1
             now = DateTime.Now
