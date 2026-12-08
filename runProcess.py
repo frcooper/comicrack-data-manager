@@ -211,10 +211,14 @@ class runProcess(Form):
                 if touched > 0:
                     bookTouchCount += 1
                     fieldTouchCount += touched
+                    stamp = DateTime.Now.ToString('yyyy-MM-dd HH:mm:ss')
                     # always: when the rules last changed this book (not just ran over it)
-                    book.SetCustomValue(UPDATED_KEY, DateTime.Now.ToString('yyyy-MM-dd HH:mm:ss'))
-            if stampProcessed:
-                book.SetCustomValue('DataManager.processed', DateTime.Now.ToString('yyyy-MM-dd HH:mm:ss'))
+                    book.SetCustomValue(UPDATED_KEY, stamp)
+                    # Only books the rules changed. Stamping every book marks each one
+                    # library-dirty, and with "write library info into files" on,
+                    # ComicRack then rewrites every archive in the run.
+                    if stampProcessed:
+                        book.SetCustomValue('DataManager.processed', stamp)
 
             count += 1
             now = DateTime.Now
